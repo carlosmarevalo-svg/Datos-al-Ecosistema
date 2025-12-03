@@ -1,0 +1,1557 @@
+Sección Descripción del Gasto:
+############### CREACION VALOR TOTAL
+WITH
+  // Normalizar lista de ENTIDADES
+  (CASE 
+      WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+           size($neodash_entidades_contratos_nombre_1) = 0 
+      THEN [] 
+      ELSE $neodash_entidades_contratos_nombre_1 
+   END) AS entidades,
+
+  // Normalizar lista de PROVEEDORES
+  (CASE 
+      WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+           size($neodash_proponentes_unicos_nombre_proveedor) = 0 
+      THEN [] 
+      ELSE $neodash_proponentes_unicos_nombre_proveedor
+   END) AS proveedores,
+
+  // Normalizar lista de DEPARTAMENTOS
+  (CASE
+      WHEN $neodash_departamentos_contratos_nombre IS NULL OR
+           size($neodash_departamentos_contratos_nombre) = 0
+      THEN []
+      ELSE $neodash_departamentos_contratos_nombre
+   END) AS departamentos,
+
+  // Normalizar lista de CIUDADES
+  (CASE
+      WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR
+           size($neodash_ciudades_contratos_nombre_1) = 0
+      THEN []
+      ELSE $neodash_ciudades_contratos_nombre_1
+   END) AS ciudades,
+
+  $neodash_ano AS ano_param
+
+
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND (ano_param = "" OR c.Ano_Firma = toInteger(ano_param))
+
+// ---------------------------
+// MATCH ENTIDAD
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e:ENTIDADES_CONTRATOS)
+
+// ---------------------------
+// MATCH PROVEEDOR
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p:PROVEEDORES_CONTRATOS)
+
+// ---------------------------
+// MATCH DEPARTAMENTO
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d:DEPARTAMENTOS_CONTRATOS)
+
+// ---------------------------
+// MATCH CIUDAD
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci:CIUDADES_CONTRATOS)
+
+
+WITH c, e, p, d, ci,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+    // Filtro ENTIDAD
+    (
+        size(entidades) = 0
+        OR (e IS NOT NULL AND e.nombre IN entidades)
+    )
+    AND
+    // Filtro PROVEEDOR
+    (
+        size(proveedores) = 0
+        OR (p IS NOT NULL AND p.nombre IN proveedores)
+    )
+    AND
+    // Filtro DEPARTAMENTO
+    (
+        size(departamentos) = 0
+        OR (d IS NOT NULL AND d.nombre IN departamentos)
+    )
+    AND
+    // Filtro CIUDAD
+    (
+        size(ciudades) = 0
+        OR (ci IS NOT NULL AND ci.nombre IN ciudades)
+    )
+
+RETURN sum(c.Valor_Contrato) / 1e9 AS Total_Valor_Contratos;
+
+
+################## CREACIÓN TOTAL DE CONTRATOS
+WITH
+  // Normalizar lista de ENTIDADES
+  (CASE 
+      WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+           size($neodash_entidades_contratos_nombre_1) = 0 
+      THEN [] 
+      ELSE $neodash_entidades_contratos_nombre_1 
+   END) AS entidades,
+
+  // Normalizar lista de PROVEEDORES
+  (CASE 
+      WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+           size($neodash_proponentes_unicos_nombre_proveedor) = 0 
+      THEN [] 
+      ELSE $neodash_proponentes_unicos_nombre_proveedor
+   END) AS proveedores,
+
+  // Normalizar lista de DEPARTAMENTOS
+  (CASE
+      WHEN $neodash_departamentos_contratos_nombre IS NULL OR
+           size($neodash_departamentos_contratos_nombre) = 0
+      THEN []
+      ELSE $neodash_departamentos_contratos_nombre
+   END) AS departamentos,
+
+  // Normalizar lista de CIUDADES
+  (CASE
+      WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR
+           size($neodash_ciudades_contratos_nombre_1) = 0
+      THEN []
+      ELSE $neodash_ciudades_contratos_nombre_1
+   END) AS ciudades,
+
+  $neodash_ano AS ano_param
+
+
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND (c.Ano_Firma = toInteger(ano_param) OR ano_param = "")
+
+// ---------------------------
+// MATCH ENTIDAD
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e:ENTIDADES_CONTRATOS)
+
+// ---------------------------
+// MATCH PROVEEDOR
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p:PROVEEDORES_CONTRATOS)
+
+// ---------------------------
+// MATCH DEPARTAMENTO
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d:DEPARTAMENTOS_CONTRATOS)
+
+// ---------------------------
+// MATCH CIUDAD
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci:CIUDADES_CONTRATOS)
+
+
+WITH c, e, p, d, ci,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+    // Filtro ENTIDAD
+    (
+        size(entidades) = 0
+        OR (e IS NOT NULL AND e.nombre IN entidades)
+    )
+    AND
+    // Filtro PROVEEDOR
+    (
+        size(proveedores) = 0
+        OR (p IS NOT NULL AND p.nombre IN proveedores)
+    )
+    AND
+    // Filtro DEPARTAMENTO
+    (
+        size(departamentos) = 0
+        OR (d IS NOT NULL AND d.nombre IN departamentos)
+    )
+    AND
+    // Filtro CIUDAD
+    (
+        size(ciudades) = 0
+        OR (ci IS NOT NULL AND ci.nombre IN ciudades)
+    )
+
+RETURN count(c) / 1000 AS Total_Contratos;
+
+
+################# CREACIÓN TOTAL  CONTRATOS EN EJECUCIÓN
+WITH
+  // Normalizar lista de ENTIDADES
+  (CASE 
+      WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+           size($neodash_entidades_contratos_nombre_1) = 0 
+      THEN [] 
+      ELSE $neodash_entidades_contratos_nombre_1 
+   END) AS entidades,
+
+  // Normalizar lista de PROVEEDORES
+  (CASE 
+      WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+           size($neodash_proponentes_unicos_nombre_proveedor) = 0 
+      THEN [] 
+      ELSE $neodash_proponentes_unicos_nombre_proveedor
+   END) AS proveedores,
+
+  // Normalizar lista de DEPARTAMENTOS
+  (CASE
+      WHEN $neodash_departamentos_contratos_nombre IS NULL OR
+           size($neodash_departamentos_contratos_nombre) = 0
+      THEN []
+      ELSE $neodash_departamentos_contratos_nombre
+   END) AS departamentos,
+
+  // Normalizar lista de CIUDADES
+  (CASE
+      WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR
+           size($neodash_ciudades_contratos_nombre_1) = 0
+      THEN []
+      ELSE $neodash_ciudades_contratos_nombre_1
+   END) AS ciudades,
+
+  $neodash_ano AS ano_param
+
+
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Estado_Contrato = 'EN EJECUCION'
+  AND (c.Ano_Firma = toInteger(ano_param) OR ano_param = "")
+
+// ---------------------------
+// MATCH ENTIDAD
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e:ENTIDADES_CONTRATOS)
+
+// ---------------------------
+// MATCH PROVEEDOR
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p:PROVEEDORES_CONTRATOS)
+
+// ---------------------------
+// MATCH DEPARTAMENTO
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d:DEPARTAMENTOS_CONTRATOS)
+
+// ---------------------------
+// MATCH CIUDAD
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci:CIUDADES_CONTRATOS)
+
+
+WITH c, e, p, d, ci,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+    // Filtro ENTIDAD
+    (
+        size(entidades) = 0
+        OR (e IS NOT NULL AND e.nombre IN entidades)
+    )
+    AND
+    // Filtro PROVEEDOR
+    (
+        size(proveedores) = 0
+        OR (p IS NOT NULL AND p.nombre IN proveedores)
+    )
+    AND
+    // Filtro DEPARTAMENTO
+    (
+        size(departamentos) = 0
+        OR (d IS NOT NULL AND d.nombre IN departamentos)
+    )
+    AND
+    // Filtro CIUDAD
+    (
+        size(ciudades) = 0
+        OR (ci IS NOT NULL AND ci.nombre IN ciudades)
+    )
+
+RETURN count(c) / 1000 AS Total_Contratos;
+
+
+
+############ CREACIÓN GRAFO 500 CONTRATOS MAS COSTOSOS
+WITH
+  // Normalizar lista de ENTIDADES
+  (CASE 
+      WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+           size($neodash_entidades_contratos_nombre_1) = 0 
+      THEN [] 
+      ELSE $neodash_entidades_contratos_nombre_1 
+   END) AS entidades,
+
+  // Normalizar lista de PROVEEDORES
+  (CASE 
+      WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+           size($neodash_proponentes_unicos_nombre_proveedor) = 0 
+      THEN [] 
+      ELSE $neodash_proponentes_unicos_nombre_proveedor
+   END) AS proveedores,
+
+  // Normalizar lista de DEPARTAMENTOS
+  (CASE
+      WHEN $neodash_departamentos_contratos_nombre IS NULL OR
+           size($neodash_departamentos_contratos_nombre) = 0
+      THEN []
+      ELSE $neodash_departamentos_contratos_nombre
+   END) AS departamentos,
+
+  // Normalizar lista de CIUDADES
+  (CASE
+      WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR
+           size($neodash_ciudades_contratos_nombre_1) = 0
+      THEN []
+      ELSE $neodash_ciudades_contratos_nombre_1
+   END) AS ciudades,
+
+  $neodash_ano AS ano_param
+
+
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Valor_Contrato < 4000000000000
+  AND (c.Ano_Firma = toInteger(ano_param) OR ano_param = "")
+
+// ---------------------------------------
+// MATCH RELACIONES DE FILTRO
+// ---------------------------------------
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e1:ENTIDADES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p1:PROVEEDORES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d1:DEPARTAMENTOS_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci1:CIUDADES_CONTRATOS)
+
+// Aplicar filtros dinámicos ANTES del TOP 500
+WITH c, e1, p1, d1, ci1,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+    // Filtro ENTIDAD
+    (
+        size(entidades) = 0
+        OR (e1 IS NOT NULL AND e1.nombre IN entidades)
+    )
+    AND
+    // Filtro PROVEEDOR
+    (
+        size(proveedores) = 0
+        OR (p1 IS NOT NULL AND p1.nombre IN proveedores)
+    )
+    AND
+    // Filtro DEPARTAMENTO
+    (
+        size(departamentos) = 0
+        OR (d1 IS NOT NULL AND d1.nombre IN departamentos)
+    )
+    AND
+    // Filtro CIUDAD
+    (
+        size(ciudades) = 0
+        OR (ci1 IS NOT NULL AND ci1.nombre IN ciudades)
+    )
+
+// ---------------------------------------
+// TOMAR TOP 500
+// ---------------------------------------
+WITH c
+ORDER BY c.Valor_Contrato DESC
+LIMIT 500
+
+// Agrupar por ENTIDAD (usando atributo del nodo)
+WITH c.Entidad AS nombreEntidad, collect(c) AS contratos
+MERGE (e:ENTIDAD {nombre: nombreEntidad})
+SET e.Contratos_Top100 = size(contratos)
+
+WITH e, contratos
+UNWIND contratos AS c
+MERGE (e)-[t:CONTRATA_TOP100]->(c)
+
+RETURN e, c, t;
+
+
+############## CREACIÓN NÚMERO CONTRATOS POR AÑO
+WITH
+  // Normalizamos lista de ENTIDADES
+  CASE 
+    WHEN $neodash_entidades_contratos_nombre_1 IS NULL 
+         OR size($neodash_entidades_contratos_nombre_1) = 0
+    THEN []
+    ELSE $neodash_entidades_contratos_nombre_1
+  END AS entidades,
+
+  // Normalizamos lista de PROVEEDORES
+  CASE 
+    WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL 
+         OR size($neodash_proponentes_unicos_nombre_proveedor) = 0
+    THEN []
+    ELSE $neodash_proponentes_unicos_nombre_proveedor
+  END AS proveedores,
+
+  // Normalizamos lista de DEPARTAMENTOS
+  CASE
+    WHEN $neodash_departamentos_contratos_nombre IS NULL
+         OR size($neodash_departamentos_contratos_nombre) = 0
+    THEN []
+    ELSE $neodash_departamentos_contratos_nombre
+  END AS departamentos,
+
+  // Normalizamos lista de CIUDADES
+  CASE
+    WHEN $neodash_ciudades_contratos_nombre_1 IS NULL
+         OR size($neodash_ciudades_contratos_nombre_1) = 0
+    THEN []
+    ELSE $neodash_ciudades_contratos_nombre_1
+  END AS ciudades
+
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Ano_Firma IS NOT NULL
+  AND c.Ano_Firma > 2019
+  AND c.Fecha_Firma IS NOT NULL
+  AND c.Fecha_Firma <> ""
+
+// Relaciones opcionales para filtros
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e:ENTIDADES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p:PROVEEDORES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d:DEPARTAMENTOS_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci:CIUDADES_CONTRATOS)
+
+// Aplicar todos los filtros dinámicos
+WITH c, e, p, d, ci, entidades, proveedores, departamentos, ciudades
+WHERE
+    (size(entidades) = 0 OR (e IS NOT NULL AND e.nombre IN entidades))
+  AND (size(proveedores) = 0 OR (p IS NOT NULL AND p.nombre IN proveedores))
+  AND (size(departamentos) = 0 OR (d IS NOT NULL AND d.nombre IN departamentos))
+  AND (size(ciudades) = 0 OR (ci IS NOT NULL AND ci.nombre IN ciudades))
+
+// Validar fecha y eliminar cualquier NULL en año
+WITH c, date(c.Fecha_Firma) AS f
+WHERE f IS NOT NULL AND f.year IS NOT NULL AND f.year > 0
+
+// Resultado final
+WITH f.year AS Ano, count(c)/1000 AS Total_Contratos
+RETURN Ano, Total_Contratos
+ORDER BY Ano;
+
+############### CANTIDAD  CONTRATOS ÚLTIMOS DOS AÑOS
+////////////////////////////////////////////////////////////////////////////////
+// 0. NORMALIZAR PARÁMETROS DINÁMICOS
+////////////////////////////////////////////////////////////////////////////////
+WITH
+  // ENTIDADES
+  CASE 
+    WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+         size($neodash_entidades_contratos_nombre_1) = 0
+    THEN []
+    ELSE $neodash_entidades_contratos_nombre_1
+  END AS entidades,
+
+  // PROVEEDORES
+  CASE 
+    WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+         size($neodash_proponentes_unicos_nombre_proveedor) = 0
+    THEN []
+    ELSE $neodash_proponentes_unicos_nombre_proveedor
+  END AS proveedores,
+
+  // DEPARTAMENTOS
+  CASE 
+    WHEN $neodash_departamentos_contratos_nombre IS NULL OR 
+         size($neodash_departamentos_contratos_nombre) = 0
+    THEN []
+    ELSE $neodash_departamentos_contratos_nombre
+  END AS departamentos,
+
+  // CIUDADES
+  CASE 
+    WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR 
+         size($neodash_ciudades_contratos_nombre_1) = 0
+    THEN []
+    ELSE $neodash_ciudades_contratos_nombre_1
+  END AS ciudades
+
+
+////////////////////////////////////////////////////////////////////////////////
+// 1. DATOS REALES
+////////////////////////////////////////////////////////////////////////////////
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Fecha_Firma IS NOT NULL
+  AND date(c.Fecha_Firma).year > 2023
+
+// ---------------------------
+// 1.1. Relaciones para filtros
+// ---------------------------
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e:ENTIDADES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p:PROVEEDORES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d:DEPARTAMENTOS_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci:CIUDADES_CONTRATOS)
+
+// ---------------------------
+// 1.2 Aplicar filtros dinámicos
+// ---------------------------
+WITH c, e, p, d, ci,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+  // ENTIDAD
+  (size(entidades) = 0 OR (e IS NOT NULL AND e.nombre IN entidades))
+  AND
+  // PROVEEDOR
+  (size(proveedores) = 0 OR (p IS NOT NULL AND p.nombre IN proveedores))
+  AND
+  // DEPARTAMENTO
+  (size(departamentos) = 0 OR (d IS NOT NULL AND d.nombre IN departamentos))
+  AND
+  // CIUDAD
+  (size(ciudades) = 0 OR (ci IS NOT NULL AND ci.nombre IN ciudades))
+
+
+////////////////////////////////////////////////////////////////////////////////
+// 2. AGRUPACIÓN POR AÑO-MES
+////////////////////////////////////////////////////////////////////////////////
+WITH date(c.Fecha_Firma) AS f, toFloat(count(c))/1000 AS Valor
+WITH date({year: f.year, month: f.month, day: 1}) AS MesFecha, sum(Valor) AS Total
+ORDER BY MesFecha
+WITH collect({fecha: MesFecha, total: Total}) AS datos 
+WHERE size(datos) > 0
+
+WITH datos,
+     [d IN datos | d.total] AS totals,
+     [d IN datos | d.fecha] AS fechas
+
+
+////////////////////////////////////////////////////////////////////////////////
+// 3. SUAVIZADO EXPONENCIAL
+////////////////////////////////////////////////////////////////////////////////
+WITH datos, fechas, totals,
+     reduce(sm = [], x IN range(0, size(totals)-1) |
+        CASE WHEN x = 0 THEN [totals[0]]
+             ELSE sm + [0.3 * totals[x] + 0.7 * sm[x-1]]
+        END
+     ) AS suavizado
+
+
+////////////////////////////////////////////////////////////////////////////////
+// 4. TENDENCIA ÚLTIMOS 3 MESES
+////////////////////////////////////////////////////////////////////////////////
+WITH datos, fechas, totals, suavizado,
+     (CASE WHEN size(totals) >= 3 THEN totals[size(totals)-3..] ELSE totals END) AS ult3
+
+WITH datos, suavizado, ult3,
+     reduce(s = 0.0, v IN ult3 | s + v) / size(ult3) AS prom3,
+     (ult3[size(ult3)-1] - ult3[0]) / size(ult3) AS tendencia3
+
+
+////////////////////////////////////////////////////////////////////////////////
+// 5. ESTACIONALIDAD
+////////////////////////////////////////////////////////////////////////////////
+WITH datos, suavizado, prom3, tendencia3,
+     datos[size(datos)-1].fecha AS ultimaFecha
+
+WITH datos, suavizado, prom3, tendencia3, ultimaFecha,
+     [d IN datos WHERE d.fecha.month = ultimaFecha.month] AS mismosMeses
+
+WITH datos, suavizado, prom3, tendencia3, ultimaFecha,
+     (CASE 
+        WHEN size(mismosMeses) > 0 
+        THEN (reduce(s=0.0, x IN mismosMeses | s + x.total) / size(mismosMeses)) / prom3
+        ELSE 1.0
+      END) AS estacionalidad
+
+
+////////////////////////////////////////////////////////////////////////////////
+// 6. PROYECCIÓN DE 3 MESES
+////////////////////////////////////////////////////////////////////////////////
+WITH datos,
+     suavizado[size(suavizado)-1] AS base,
+     tendencia3,
+     estacionalidad,
+     datos[size(datos)-1].fecha AS ultimaFecha,
+     range(1,3) AS pasos
+
+WITH datos, ultimaFecha,
+     [k IN pasos |
+        {
+          fecha: ultimaFecha + duration({months: k}),
+          total: (base + tendencia3 * k) * estacionalidad
+        }
+     ] AS proyecciones
+
+WITH datos + proyecciones AS serie, ultimaFecha
+UNWIND serie AS r
+RETURN
+    r.fecha AS Fecha,
+    round(toFloat(r.total) * 100) / 100 AS Total,
+    CASE WHEN r.fecha <= ultimaFecha THEN 'historico' ELSE 'proyectado' END AS Tipo
+ORDER BY Fecha;
+
+######## CREACIÓN VALOR CONTRATOS POR AÑO 
+///////////////////////////////////////////////////////////////////////////
+// 0. NORMALIZAR PARÁMETROS
+///////////////////////////////////////////////////////////////////////////
+WITH
+  // ENTIDADES
+  CASE 
+    WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+         size($neodash_entidades_contratos_nombre_1) = 0
+    THEN []
+    ELSE $neodash_entidades_contratos_nombre_1
+  END AS entidades,
+
+  // PROVEEDORES
+  CASE 
+    WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+         size($neodash_proponentes_unicos_nombre_proveedor) = 0
+    THEN []
+    ELSE $neodash_proponentes_unicos_nombre_proveedor
+  END AS proveedores,
+
+  // DEPARTAMENTOS
+  CASE 
+    WHEN $neodash_departamentos_contratos_nombre IS NULL OR 
+         size($neodash_departamentos_contratos_nombre) = 0
+    THEN []
+    ELSE $neodash_departamentos_contratos_nombre
+  END AS departamentos,
+
+  // CIUDADES
+  CASE 
+    WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR 
+         size($neodash_ciudades_contratos_nombre_1) = 0
+    THEN []
+    ELSE $neodash_ciudades_contratos_nombre_1
+  END AS ciudades
+
+
+///////////////////////////////////////////////////////////////////////////
+// 1. MATCH PRINCIPAL
+///////////////////////////////////////////////////////////////////////////
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Ano_Firma > 2019
+
+// Relaciones para filtros
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e:ENTIDADES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p:PROVEEDORES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d:DEPARTAMENTOS_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci:CIUDADES_CONTRATOS)
+
+
+///////////////////////////////////////////////////////////////////////////
+// 2. APLICAR FILTROS
+///////////////////////////////////////////////////////////////////////////
+WITH c, e, p, d, ci,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+  (size(entidades) = 0 OR (e IS NOT NULL AND e.nombre IN entidades))
+  AND
+  (size(proveedores) = 0 OR (p IS NOT NULL AND p.nombre IN proveedores))
+  AND
+  (size(departamentos) = 0 OR (d IS NOT NULL AND d.nombre IN departamentos))
+  AND
+  (size(ciudades) = 0 OR (ci IS NOT NULL AND ci.nombre IN ciudades))
+
+
+///////////////////////////////////////////////////////////////////////////
+// 3. AGRUPAR POR AÑO
+///////////////////////////////////////////////////////////////////////////
+WITH date(c.Fecha_Firma).year AS Ano, sum(c.Valor_Contrato)/10000000000 AS Total_Valor
+WHERE Ano IS NOT NULL   // ← evita que se muestre NULL en el eje X
+RETURN Ano, Total_Valor
+ORDER BY Ano;
+
+############# CREACIÓN VALOR CONTRATOS ÚLTIMOS DOS AÑOS
+///////////////////////////////////////////////////////////////////////////
+// 0. NORMALIZAR PARÁMETROS
+///////////////////////////////////////////////////////////////////////////
+WITH
+  // ENTIDADES
+  CASE 
+    WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+         size($neodash_entidades_contratos_nombre_1) = 0
+    THEN []
+    ELSE $neodash_entidades_contratos_nombre_1
+  END AS entidades,
+
+  // PROVEEDORES
+  CASE 
+    WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+         size($neodash_proponentes_unicos_nombre_proveedor) = 0
+    THEN []
+    ELSE $neodash_proponentes_unicos_nombre_proveedor
+  END AS proveedores,
+
+  // DEPARTAMENTOS
+  CASE 
+    WHEN $neodash_departamentos_contratos_nombre IS NULL OR 
+         size($neodash_departamentos_contratos_nombre) = 0
+    THEN []
+    ELSE $neodash_departamentos_contratos_nombre
+  END AS departamentos,
+
+  // CIUDADES
+  CASE 
+    WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR 
+         size($neodash_ciudades_contratos_nombre_1) = 0
+    THEN []
+    ELSE $neodash_ciudades_contratos_nombre_1
+  END AS ciudades
+
+
+///////////////////////////////////////////////////////////////////////////
+// 1. MATCH PRINCIPAL
+///////////////////////////////////////////////////////////////////////////
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Fecha_Firma IS NOT NULL
+  AND date(c.Fecha_Firma).year > 2023
+
+// Match de nodos para filtros
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e:ENTIDADES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p:PROVEEDORES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d:DEPARTAMENTOS_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci:CIUDADES_CONTRATOS)
+
+
+///////////////////////////////////////////////////////////////////////////
+// 2. APLICAR FILTROS
+///////////////////////////////////////////////////////////////////////////
+WITH c, e, p, d, ci,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+  (size(entidades) = 0 OR (e IS NOT NULL AND e.nombre IN entidades))
+  AND (size(proveedores) = 0 OR (p IS NOT NULL AND p.nombre IN proveedores))
+  AND (size(departamentos) = 0 OR (d IS NOT NULL AND d.nombre IN departamentos))
+  AND (size(ciudades) = 0 OR (ci IS NOT NULL AND ci.nombre IN ciudades))
+
+
+///////////////////////////////////////////////////////////////////////////
+// 3. AGRUPAR POR AÑO-MES
+///////////////////////////////////////////////////////////////////////////
+WITH date(c.Fecha_Firma) AS f, toFloat(c.Valor_Contrato)/1000000000 AS Valor
+WITH date({year: f.year, month: f.month, day: 1}) AS MesFecha, sum(Valor) AS Total
+ORDER BY MesFecha
+WITH collect({fecha: MesFecha, total: Total}) AS datos 
+WHERE size(datos) > 0
+
+WITH datos,
+     [d IN datos | d.total] AS totals,
+     [d IN datos | d.fecha] AS fechas
+
+
+///////////////////////////////////////////////////////////////////////////
+// 4. SUAVIZADO EXPONENCIAL
+///////////////////////////////////////////////////////////////////////////
+WITH datos, fechas, totals,
+     reduce(sm = [], x IN range(0, size(totals)-1) |
+        CASE WHEN x = 0 THEN [totals[0]]
+             ELSE sm + [0.4 * totals[x] + 0.6 * sm[x-1]]
+        END
+     ) AS suavizado
+
+
+///////////////////////////////////////////////////////////////////////////
+// 5. TENDENCIA (últimos 3 meses)
+///////////////////////////////////////////////////////////////////////////
+WITH datos, fechas, totals, suavizado,
+     (CASE WHEN size(totals) >= 3 THEN totals[size(totals)-3..] ELSE totals END) AS ult3
+
+WITH datos, suavizado, ult3,
+     reduce(s = 0.0, v IN ult3 | s + v) / size(ult3) AS prom3,
+     (ult3[size(ult3)-1] - ult3[0]) / size(ult3) AS tendencia3
+
+
+///////////////////////////////////////////////////////////////////////////
+// 6. ESTACIONALIDAD SUAVIZADA
+///////////////////////////////////////////////////////////////////////////
+WITH datos, suavizado, prom3, tendencia3,
+     datos[size(datos)-1].fecha AS ultimaFecha
+
+WITH datos, suavizado, prom3, tendencia3, ultimaFecha,
+     [d IN datos WHERE d.fecha.month = ultimaFecha.month] AS mismosMeses
+
+WITH datos, suavizado, prom3, tendencia3, ultimaFecha,
+     (CASE 
+        WHEN size(mismosMeses) > 0 
+        THEN (reduce(s=0.0, x IN mismosMeses | s + x.total) / size(mismosMeses)) / prom3
+        ELSE 1.0
+      END) AS estacionalidad
+
+
+///////////////////////////////////////////////////////////////////////////
+// 7. PROYECCIÓN 3 MESES
+///////////////////////////////////////////////////////////////////////////
+WITH datos,
+     suavizado[size(suavizado)-1] AS base,
+     tendencia3,
+     estacionalidad,
+     datos[size(datos)-1].fecha AS ultimaFecha,
+     range(1,3) AS pasos
+
+WITH datos, ultimaFecha,
+     [k IN pasos |
+        {
+          fecha: ultimaFecha + duration({months: k}),
+          total: (base + tendencia3 * k) * estacionalidad
+        }
+     ] AS proyecciones
+
+WITH datos + proyecciones AS serie, ultimaFecha
+UNWIND serie AS r
+RETURN
+    r.fecha AS Fecha,
+    round(toFloat(r.total) * 100) / 100 AS Total,
+    CASE WHEN r.fecha <= ultimaFecha THEN 'historico' ELSE 'proyectado' END AS Tipo
+ORDER BY Fecha;
+############ CREACIÓN GRAFO CONCENTRACIÓN PROVEEDORES
+// ---------------------------------------
+// 0. Normalización de listas de filtros
+// ---------------------------------------
+WITH
+  // ENTIDADES
+  (CASE 
+      WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+           size($neodash_entidades_contratos_nombre_1) = 0 
+      THEN [] 
+      ELSE $neodash_entidades_contratos_nombre_1 
+   END) AS entidades,
+
+  // PROVEEDORES
+  (CASE 
+      WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+           size($neodash_proponentes_unicos_nombre_proveedor) = 0 
+      THEN [] 
+      ELSE $neodash_proponentes_unicos_nombre_proveedor
+   END) AS proveedores,
+
+  // DEPARTAMENTOS
+  (CASE
+      WHEN $neodash_departamentos_contratos_nombre IS NULL OR
+           size($neodash_departamentos_contratos_nombre) = 0
+      THEN []
+      ELSE $neodash_departamentos_contratos_nombre
+   END) AS departamentos,
+
+  // CIUDADES
+  (CASE
+      WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR
+           size($neodash_ciudades_contratos_nombre_1) = 0
+      THEN []
+      ELSE $neodash_ciudades_contratos_nombre_1
+   END) AS ciudades,
+
+  $neodash_ano_ AS ano_param
+
+// --------------------------------------------------------
+// 1. Selección inicial de contratos
+// --------------------------------------------------------
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Valor_Contrato < 4000000000000
+  AND (c.Ano_Firma = toInteger(ano_param) OR ano_param = "")
+  AND c.Proveedor IS NOT NULL
+  AND c.Proveedor <> "SIN DESCRIPCION"
+  AND c.Proveedor <> "PROVEEDOR"
+  AND c.Proveedor <> "PERSONA NATURAL"
+  AND c.Proveedor <> "NO DEFINIDO"
+
+// --------------------------------------------------------
+// 2. Obtener nodos de filtros
+// --------------------------------------------------------
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e1:ENTIDADES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p1:PROVEEDORES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d1:DEPARTAMENTOS_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci1:CIUDADES_CONTRATOS)
+
+// --------------------------------------------------------
+// 3. Aplicar filtros dinámicos
+// --------------------------------------------------------
+WITH c, e1, p1, d1, ci1,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+    // ENTIDAD
+    (size(entidades) = 0 OR (e1 IS NOT NULL AND e1.nombre IN entidades))
+    AND
+    // PROVEEDOR
+    (size(proveedores) = 0 OR (p1 IS NOT NULL AND p1.nombre IN proveedores))
+    AND
+    // DEPARTAMENTO
+    (size(departamentos) = 0 OR (d1 IS NOT NULL AND d1.nombre IN departamentos))
+    AND
+    // CIUDAD
+    (size(ciudades) = 0 OR (ci1 IS NOT NULL AND ci1.nombre IN ciudades))
+
+// --------------------------------------------------------
+// 4. Agrupar por proveedor y contar
+// --------------------------------------------------------
+WITH c.Proveedor AS proveedor, collect(c) AS contratos, count(*) AS total_contratos
+ORDER BY total_contratos DESC
+LIMIT 5   // ← Tus top proveedores
+
+// --------------------------------------------------------
+// 5. Crear nodo virtual del proveedor
+// --------------------------------------------------------
+WITH apoc.create.vNode(
+        ['PROVEEDOR'], 
+        { nombre: proveedor, total_contratos: total_contratos }
+     ) AS p,
+     contratos
+
+// --------------------------------------------------------
+// 6. Crear relaciones virtuales proveedor → contratos
+// --------------------------------------------------------
+UNWIND contratos AS c
+WITH p, c,
+     apoc.create.vRelationship(p, 'CONTRATO_DE', {}, c) AS rel
+
+RETURN p, c, rel
+LIMIT 500;
+
+################# CREACIÓN TOTAL Y VALOR CONTRATOS PROVEEDOR
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Valor_Contrato < 4000000000000
+
+  // Filtro Ciudad
+  AND (
+        $neodash_ciudad IS NULL 
+        OR $neodash_ciudad = "" 
+        OR c.Ciudad = $neodash_ciudad
+      )
+
+  // Filtro Departamento
+  AND (
+        $neodash_departamento IS NULL 
+        OR $neodash_departamento = "" 
+        OR c.Departamento = $neodash_departamento
+      )
+
+  // Filtro Entidad
+  AND (
+        $neodash_entidad IS NULL
+        OR $neodash_entidad = ""
+        OR c.Entidad = $neodash_entidad
+      )
+
+  // Filtro Proveedor
+  AND (
+        $neodash_proveedor IS NULL
+        OR $neodash_proveedor = ""
+        OR c.Proveedor = $neodash_proveedor
+      )
+
+  // Filtro Año
+  AND (
+        $neodash_ano_ = ""
+        OR c.Ano_Firma = toInteger($neodash_ano_)
+      )
+
+  // Limpieza de proveedores ruidosos
+  AND c.Proveedor IS NOT NULL
+  AND c.Proveedor <> "SIN DESCRIPCION"
+  AND c.Proveedor <> "PROVEEDOR"
+  AND c.Proveedor <> "NO DEFINIDO"
+  AND c.Proveedor <> "PERSONA NATURAL"
+
+WITH 
+  c.Proveedor AS Proveedor,
+  toFloat(c.Valor_Contrato) AS Valor
+
+RETURN 
+  Proveedor,
+  count(*) AS Total_Contratos,
+  sum(Valor) AS Valor_Total
+ORDER BY Total_Contratos DESC
+LIMIT 300;
+
+################ CREACIÓN TOTAL CONTRATOS Y VALOR POR PRODUCTO
+///////////////////////////////////////////////////////////////////////////
+// 1. Obtener top 50 códigos con más contratos (incluyendo sus valores)
+///////////////////////////////////////////////////////////////////////////
+MATCH (c:CONTRATOS)
+WHERE 
+  c.Cod_Categoria_Principal IS NOT NULL
+  AND (
+        c.Ano_Firma = toInteger($neodash_ano_) 
+        OR $neodash_ano_ = ""
+      )
+
+WITH
+  toFloat(replace(c.Cod_Categoria_Principal, 'V1.', '')) AS cod_c,
+  c.Valor_Contrato AS valor
+
+WITH
+  cod_c,
+  count(*) AS cantidad,
+  sum(valor) AS Valor_Total
+ORDER BY cantidad DESC
+LIMIT 50
+
+///////////////////////////////////////////////////////////////////////////
+// 2. Unir con CODIGOS_UNSPC_VF para traer la definición
+///////////////////////////////////////////////////////////////////////////
+MATCH (d:CODIGOS_UNSPC_VF)
+WHERE cod_c = toFloat(d.Código_Producto)
+
+RETURN
+  d.Nombre_Producto AS Nombre_Producto,
+  cantidad,
+  Valor_Total
+ORDER BY cantidad DESC;
+############# CREACIÓN TABLA VALOR Y CANTIDAD CONTRATOS POR PRODUCTO
+// ---------------------------------------
+// 0. Normalización de listas de filtros
+// ---------------------------------------
+WITH
+  // ENTIDADES
+  (CASE 
+      WHEN $neodash_entidades_contratos_nombre_1 IS NULL OR 
+           size($neodash_entidades_contratos_nombre_1) = 0 
+      THEN [] 
+      ELSE $neodash_entidades_contratos_nombre_1 
+   END) AS entidades,
+
+  // PROVEEDORES (solo filtro)
+  (CASE 
+      WHEN $neodash_proponentes_unicos_nombre_proveedor IS NULL OR 
+           size($neodash_proponentes_unicos_nombre_proveedor) = 0 
+      THEN [] 
+      ELSE $neodash_proponentes_unicos_nombre_proveedor
+   END) AS proveedores,
+
+  // DEPARTAMENTOS
+  (CASE
+      WHEN $neodash_departamentos_contratos_nombre IS NULL OR
+           size($neodash_departamentos_contratos_nombre) = 0
+      THEN []
+      ELSE $neodash_departamentos_contratos_nombre
+   END) AS departamentos,
+
+  // CIUDADES
+  (CASE
+      WHEN $neodash_ciudades_contratos_nombre_1 IS NULL OR
+           size($neodash_ciudades_contratos_nombre_1) = 0
+      THEN []
+      ELSE $neodash_ciudades_contratos_nombre_1
+   END) AS ciudades,
+
+  $neodash_ano_ AS ano_param
+
+// --------------------------------------------------------
+// 1. Selección inicial de contratos
+// --------------------------------------------------------
+MATCH (c:CONTRATOS)
+WHERE c.Valor_Contrato IS NOT NULL
+  AND c.Estado_Contrato <> 'BORRADOR'
+  AND c.Estado_Contrato <> 'CANCELADO'
+  AND c.Estado_Contrato <> 'EN APROBACION'
+  AND c.Estado_Contrato <> 'ENVIADO PROVEEDOR'
+  AND c.Valor_Contrato < 4000000000000
+  AND (c.Ano_Firma = toInteger(ano_param) OR ano_param = "")
+  AND c.Cod_Categoria_Principal IS NOT NULL
+
+// --------------------------------------------------------
+// 2. Obtener nodos de filtros
+// --------------------------------------------------------
+OPTIONAL MATCH (c)-[:DE_ENTIDAD]->(e1:ENTIDADES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_PROVEEDOR]->(p1:PROVEEDORES_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_DEPARTAMENTO]->(d1:DEPARTAMENTOS_CONTRATOS)
+OPTIONAL MATCH (c)-[:DE_CIUDAD]->(ci1:CIUDADES_CONTRATOS)
+
+// --------------------------------------------------------
+// 3. Aplicar filtros dinámicos
+// --------------------------------------------------------
+WITH c, e1, p1, d1, ci1,
+     entidades, proveedores, departamentos, ciudades
+WHERE
+    (size(entidades) = 0 OR (e1 IS NOT NULL AND e1.nombre IN entidades))
+    AND (size(proveedores) = 0 OR (p1 IS NOT NULL AND p1.nombre IN proveedores))
+    AND (size(departamentos) = 0 OR (d1 IS NOT NULL AND d1.nombre IN departamentos))
+    AND (size(ciudades) = 0 OR (ci1 IS NOT NULL AND ci1.nombre IN ciudades))
+
+// --------------------------------------------------------
+// 4. Agrupar por PRODUCTO UNSPSC (código) y contar contratos
+// --------------------------------------------------------
+WITH
+   toFloat(replace(c.Cod_Categoria_Principal, 'V1.', '')) AS cod_prod,
+   collect(c) AS contratos,
+   count(*) AS total_contratos
+ORDER BY total_contratos DESC
+LIMIT 5   // ← Top productos
+
+// --------------------------------------------------------
+// 5. Traer definición del código UNSPSC
+// --------------------------------------------------------
+MATCH (d:CODIGOS_UNSPC_VF)
+WHERE toFloat(d.Código_Producto) = cod_prod
+
+// --------------------------------------------------------
+// 6. Crear nodo virtual del producto con definición UNSPSC
+// --------------------------------------------------------
+WITH apoc.create.vNode(
+        ['PRODUCTO_UNSPSC'], 
+        {
+          codigo: cod_prod,
+          nombre: d.Nombre_Producto,
+          total_contratos: total_contratos
+        }
+     ) AS p,
+     contratos
+
+// --------------------------------------------------------
+// 7. Crear relaciones virtuales producto → contratos
+// --------------------------------------------------------
+UNWIND contratos AS c
+WITH p, c,
+     apoc.create.vRelationship(p, 'CLASIFICA', {}, c) AS rel
+
+RETURN p, c, rel
+LIMIT 500;
+
+Sección Análisis de Avance Contractual:
+############### CREACIÓN GRÁFICA DE DESEMPEÑO POR AÑO
+// Normalizar parámetro de entidades
+WITH 
+  CASE 
+    WHEN $neodash_entidades_contratos_nombre_2 IS NULL
+         OR size($neodash_entidades_contratos_nombre_2) = 0
+    THEN []
+    ELSE $neodash_entidades_contratos_nombre_2
+  END AS entidades
+
+MATCH (c:EJECUCION_CONTRATOS)-[:AVANCES_DE]->(c2:CONTRATOS)
+WHERE c.Ano_Creacion IS NOT NULL
+  AND c.Ano_Creacion > 2018
+  AND (
+        size(entidades) = 0 
+        OR c2.Entidad IN entidades
+      )
+
+WITH
+  c.Ano_Creacion AS Ano,
+  
+  // Normalizar esperado
+  toFloat(
+    replace(
+      replace(
+        replace(
+          toString(c.Porcentaje_Avance_Esperado),
+          '%',''
+        ),
+        ',','.'
+      ),
+      ' ',''
+    )
+  ) AS esperado,
+  
+  // Normalizar real
+  toFloat(
+    replace(
+      replace(
+        replace(
+          toString(c.Porcentaje_avance_real),
+          '%',''
+        ),
+        ',','.'
+      ),
+      ' ',''
+    )
+  ) / 10 AS real
+
+WHERE esperado IS NOT NULL
+  AND real IS NOT NULL
+  AND real <> 0
+
+WITH Ano, (esperado / real) AS cumplimiento
+WITH Ano, avg(cumplimiento) AS Cumplimiento_Promedio
+
+RETURN 
+  Ano,
+  round(Cumplimiento_Promedio * 100) / 100 AS Cumplimiento_Promedio
+ORDER BY Ano;
+
+############# CREACIÓN DESEMPEÑO PROMEDIO POR MES
+// Normalizar parámetro de entidades
+WITH 
+  CASE 
+    WHEN $neodash_entidades_contratos_nombre_2 IS NULL
+         OR size($neodash_entidades_contratos_nombre_2) = 0
+    THEN []
+    ELSE $neodash_entidades_contratos_nombre_2
+  END AS entidades
+
+MATCH (c:EJECUCION_CONTRATOS)-[:AVANCES_DE]->(c2:CONTRATOS)
+WHERE c.Fecha_Creacion IS NOT NULL
+  AND (
+        size(entidades) = 0
+        OR c2.Entidad IN entidades
+      )
+
+WITH
+  entidades,
+  // Convertir string "MM/DD/YYYY" a tipo date
+  date({
+    year: toInteger(substring(c.Fecha_Creacion, 6, 4)),
+    month: toInteger(substring(c.Fecha_Creacion, 0, 2)),
+    day: toInteger(substring(c.Fecha_Creacion, 3, 2))
+  }) AS Fecha,
+
+  // Limpiar campo esperado
+  toFloat(
+    replace(
+      replace(
+        replace(
+          toString(c.Porcentaje_Avance_Esperado),
+          '%',''
+        ),
+        ',','.'
+      ),
+      ' ',''
+    )
+  ) AS esperado,
+
+  // Limpiar campo real
+  toFloat(
+    replace(
+      replace(
+        replace(
+          toString(c.Porcentaje_avance_real),
+          '%',''
+        ),
+        ',','.'
+      ),
+      ' ',''
+    )
+  ) / 10 AS real,
+
+  c.Ano_Creacion AS Ano
+
+WHERE esperado IS NOT NULL
+  AND real IS NOT NULL
+  AND real <> 0
+  AND Ano > 2023
+
+WITH Fecha, (esperado / real) AS cumplimiento
+RETURN Fecha, avg(cumplimiento) AS Cumplimiento_Promedio
+ORDER BY Fecha;
+
+########## CREACIÓN TABLA AVANCE REAL VS AVANCE ESPERADO
+// Normalizar parámetro de entidades
+WITH 
+  CASE 
+    WHEN $neodash_entidades_contratos_nombre_2 IS NULL
+         OR size($neodash_entidades_contratos_nombre_2) = 0
+    THEN []
+    ELSE $neodash_entidades_contratos_nombre_2
+  END AS entidades
+
+MATCH (c:CONTRATOS)<-[:AVANCES_DE]-(e:EJECUCION_CONTRATOS)
+WHERE e.Fecha_Creacion IS NOT NULL
+  AND (
+        size(entidades) = 0
+        OR c.Entidad IN entidades
+      )
+
+// Limpiar porcentajes → convertir a números
+WITH entidades, c, e,
+     toFloat(
+         replace(
+             replace(
+                 replace(toString(e.Porcentaje_Avance_Esperado), '%',''),
+         ',','.'
+             ),
+         ' ',''
+         )
+     ) AS esperado,
+     toFloat(
+         replace(
+             replace(
+                 replace(toString(e.Porcentaje_avance_real), '%',''),
+         ',','.'
+             ),
+         ' ',''
+         )
+     ) / 10 AS real
+
+// Ordenar por fecha
+WITH entidades, c, e, esperado, real
+ORDER BY e.Fecha_Creacion DESC
+LIMIT 1000
+
+// Tomar SOLO el último registro por contrato
+WITH entidades, c,
+     collect({
+         esperado: esperado,
+         real: real,
+         fecha: e.Fecha_Creacion
+     })[0] AS ultimo
+
+// Filtros correctos
+WHERE ultimo.esperado < 100
+  AND ultimo.real < 100
+  AND ultimo.real <> 100
+
+// 🔵 MATCH agregado al final para traer c.Url_Proceso
+MATCH (c)<-[:AVANCES_DE]-(e2:EJECUCION_CONTRATOS)
+WHERE e2.Identificador_Contrato = c.id_contrato
+
+RETURN
+    c.id_contrato AS Contrato,
+    trim(
+      replace(
+        replace(
+          toString(c.Url_Proceso),
+          'HTTP://', 'http://'
+        ),
+        'HTTPS://', 'https://'
+      )
+    ) AS Url_Proceso,
+    ultimo.fecha AS Fecha,
+    ultimo.esperado AS Avance_Esperado,
+    ultimo.real AS Avance_Real,
+    (ultimo.real - ultimo.esperado) AS Gap
+ORDER BY Fecha DESC;
+
+############### CREACIÓN GRAFO CUMPLIMIENTO POR PROVEEODR
+// --- Top5 proveedores (por # contratos)
+MATCH (c:CONTRATOS)
+WHERE c.Proveedor IS NOT NULL AND trim(c.Proveedor) <> ''
+WITH c.Proveedor AS provName, count(DISTINCT c) AS NumC
+ORDER BY NumC DESC
+LIMIT 5
+WITH collect(provName) AS top5
+
+// --- Crear nodos virtuales para cada proveedor top5
+UNWIND top5 AS provName
+CALL apoc.create.vNode(['PROVEEDOR'], {nombre: provName}) YIELD node AS pVirtual
+WITH collect({name: provName, node: pVirtual}) AS provNodes, top5
+
+// --- Traer contratos de esos proveedores
+MATCH (c:CONTRATOS)
+WHERE c.Proveedor IN top5
+
+// --- Obtener la última EJECUCION_CONTRATOS por contrato
+CALL {
+  WITH c
+  MATCH (c)<-[r:AVANCES_DE]-(e:EJECUCION_CONTRATOS)
+  WHERE e.Fecha_Creacion IS NOT NULL
+  RETURN e
+  ORDER BY e.Fecha_Creacion DESC
+  LIMIT 1
+}
+
+// --- Normalización y cálculos
+WITH c, e, provNodes,
+     toFloat(replace(replace(replace(toString(e.Porcentaje_Avance_Esperado),'%',''),',','.'),' ','')) AS esperado,
+     toFloat(replace(replace(replace(toString(e.Porcentaje_avance_real),'%',''),',','.'),' ','')) / 10 AS real
+WHERE esperado IS NOT NULL AND real IS NOT NULL AND real <> 0
+  AND esperado < 100 AND real < 100
+
+WITH c, e, provNodes, esperado, real,
+     (esperado / real) AS cumplimiento_raw
+
+// --- Redondeo
+WITH c, e, provNodes, esperado, real,
+     round(cumplimiento_raw * 100) / 100 AS cumplimiento
+
+// --- Encontrar el PROVEEDOR virtual correcto
+WITH c, e, esperado, real, cumplimiento,
+     ([x IN provNodes WHERE x.name = c.Proveedor][0]).node AS pVirtual
+
+// --- Crear nodo virtual EJECUCION (antes: EJECUCION_AJUSTADA)
+CALL apoc.create.vNode(
+  ['EJECUCION'],
+  {
+    Fecha_Creacion: e.Fecha_Creacion,
+    Porcentaje_Avance_Esperado: esperado,
+    Porcentaje_avance_real: real,
+    cumplimiento: cumplimiento,
+    contrato: c.id_contrato
+  }
+) YIELD node AS vEjec
+
+// --- Crear relación PROVEEDOR_DE (PROVEEDOR → EJECUCION)
+CALL apoc.create.vRelationship(pVirtual, 'PROVEEDOR_DE', {}, vEjec) YIELD rel AS vProvRel
+
+// --- Devolver SOLO lo necesario para el grafo
+RETURN DISTINCT
+  pVirtual AS Proveedor,
+  vProvRel AS PROVEEDOR_DE,
+  vEjec   AS Ejecucion
+ORDER BY Proveedor.nombre, Ejecucion.Fecha_Creacion;
+
+########### CREACIÓN TABLA CUMPLIMIENTO PROMEDIO POR PROVEEDOR
+// Relación CONTRATOS → EJECUCION_CONTRATOS
+MATCH (c:CONTRATOS)<-[:AVANCES_DE]-(e:EJECUCION_CONTRATOS)
+WHERE e.Fecha_Creacion IS NOT NULL
+  AND c.Proveedor IS NOT NULL
+  AND trim(c.Proveedor) <> ""
+
+// Normalizar porcentajes
+WITH c, e,
+     toFloat(
+         replace(replace(replace(toString(e.Porcentaje_Avance_Esperado), '%',''), ',','.'), ' ','')
+     ) AS esperado,
+     toFloat(
+         replace(replace(replace(toString(e.Porcentaje_avance_real), '%',''), ',','.'), ' ','')
+     ) / 10 AS real
+
+// Ordenar para tomar el último avance del contrato
+WITH c, e, esperado, real
+ORDER BY e.Fecha_Creacion DESC
+
+WITH c,
+     collect({
+        esperado: esperado,
+        real: real,
+        fecha: e.Fecha_Creacion
+     })[0] AS ultimo
+
+// Filtros de datos válidos
+WHERE ultimo.esperado IS NOT NULL
+  AND ultimo.real IS NOT NULL
+  AND ultimo.real <> 0
+  AND ultimo.esperado < 100
+  AND ultimo.real < 100
+
+// Calcular cumplimiento del contrato
+WITH c.Proveedor AS Proveedor,
+     (ultimo.esperado / ultimo.real) AS cumplimiento
+
+// Agrupar por proveedor y contar contratos
+WITH Proveedor,
+     avg(cumplimiento) AS Cumplimiento_Promedio,
+     count(*) AS Num_Contratos
+
+RETURN
+    Proveedor,
+    Num_Contratos,
+    round(Cumplimiento_Promedio * 100) / 100 AS Cumplimiento_Promedio
+
+// 🔥 Ordenar por número de contratos primero
+ORDER BY Num_Contratos DESC
+LIMIT 300;
+
+Modulo Análisis del Ecosistema Proveedor:
+############## MODULO DE ANÁLISIS VINCULAR
+// --- 0) Nodo semilla ---
+MATCH (seed:PROVEEDORES_REGISTRADOS)
+WHERE toLower(seed.Nombre) CONTAINS toLower($neodash_proveedores_registrados_nombre)
+   OR ($neodash_proveedores_registrados_nombre IS NULL)
+   OR seed.NIT = $neodash_proveedores_registrados_nombre
+WITH collect(DISTINCT seed) AS level0
+
+// --- 1) Expansión de niveles 1 a 3 usando coincidencias ---
+CALL {
+    WITH level0
+    UNWIND level0 AS n0
+    MATCH (n1:PROVEEDORES_REGISTRADOS)
+    WHERE n0 <> n1 AND (
+        (n0.Correo IS NOT NULL AND n1.Correo IS NOT NULL AND toLower(trim(n0.Correo)) <> 'no provisto' AND toLower(trim(n0.Correo)) = toLower(trim(n1.Correo)))
+     OR (n0.`Correo representante legal` IS NOT NULL AND n1.`Correo representante legal` IS NOT NULL AND toLower(trim(n0.`Correo representante legal`)) <> 'no provisto' AND toLower(trim(n0.`Correo representante legal`)) = toLower(trim(n1.`Correo representante legal`)))
+     OR (n0.Direccion IS NOT NULL AND n1.Direccion IS NOT NULL AND toLower(trim(n0.Direccion)) <> 'no provisto' AND toLower(trim(n0.Direccion)) = toLower(trim(n1.Direccion)))
+     OR (n0.`Nombre representante legal` IS NOT NULL AND n1.`Nombre representante legal` IS NOT NULL AND toLower(trim(n0.`Nombre representante legal`)) <> 'no provisto' AND toLower(trim(n0.`Nombre representante legal`)) = toLower(trim(n1.`Nombre representante legal`)))
+     OR (n0.Telefono IS NOT NULL AND n1.Telefono IS NOT NULL AND toLower(trim(n0.Telefono)) <> 'no provisto' AND toLower(trim(n0.Telefono)) = toLower(trim(n1.Telefono)))
+    )
+    RETURN collect(DISTINCT n1) AS level1
+}
+CALL {
+    WITH level0, level1
+    UNWIND level1 AS n1
+    MATCH (n2:PROVEEDORES_REGISTRADOS)
+    WHERE n1 <> n2 AND (
+        (n1.Correo IS NOT NULL AND n2.Correo IS NOT NULL AND toLower(trim(n1.Correo)) <> 'no provisto' AND toLower(trim(n1.Correo)) = toLower(trim(n2.Correo)))
+     OR (n1.`Correo representante legal` IS NOT NULL AND n2.`Correo representante legal` IS NOT NULL AND toLower(trim(n1.`Correo representante legal`)) <> 'no provisto' AND toLower(trim(n1.`Correo representante legal`)) = toLower(trim(n2.`Correo representante legal`)))
+     OR (n1.Direccion IS NOT NULL AND n2.Direccion IS NOT NULL AND toLower(trim(n1.Direccion)) <> 'no provisto' AND toLower(trim(n1.Direccion)) = toLower(trim(n2.Direccion)))
+     OR (n1.`Nombre representante legal` IS NOT NULL AND n2.`Nombre representante legal` IS NOT NULL AND toLower(trim(n1.`Nombre representante legal`)) <> 'no provisto' AND toLower(trim(n1.`Nombre representante legal`)) = toLower(trim(n2.`Nombre representante legal`)))
+     OR (n1.Telefono IS NOT NULL AND n2.Telefono IS NOT NULL AND toLower(trim(n1.Telefono)) <> 'no provisto' AND toLower(trim(n1.Telefono)) = toLower(trim(n2.Telefono)))
+    )
+    RETURN collect(DISTINCT n2) AS level2
+}
+CALL {
+    WITH level0, level1, level2
+    UNWIND level2 AS n2
+    MATCH (n3:PROVEEDORES_REGISTRADOS)
+    WHERE n2 <> n3 AND (
+        (n2.Correo IS NOT NULL AND n3.Correo IS NOT NULL AND toLower(trim(n2.Correo)) <> 'no provisto' AND toLower(trim(n2.Correo)) = toLower(trim(n3.Correo)))
+     OR (n2.`Correo representante legal` IS NOT NULL AND n3.`Correo representante legal` IS NOT NULL AND toLower(trim(n2.`Correo representante legal`)) <> 'no provisto' AND toLower(trim(n2.`Correo representante legal`)) = toLower(trim(n3.`Correo representante legal`)))
+     OR (n2.Direccion IS NOT NULL AND n3.Direccion IS NOT NULL AND toLower(trim(n2.Direccion)) <> 'no provisto' AND toLower(trim(n2.Direccion)) = toLower(trim(n3.Direccion)))
+     OR (n2.`Nombre representante legal` IS NOT NULL AND n3.`Nombre representante legal` IS NOT NULL AND toLower(trim(n2.`Nombre representante legal`)) <> 'no provisto' AND toLower(trim(n2.`Nombre representante legal`)) = toLower(trim(n3.`Nombre representante legal`)))
+     OR (n2.Telefono IS NOT NULL AND n3.Telefono IS NOT NULL AND toLower(trim(n2.Telefono)) <> 'no provisto' AND toLower(trim(n2.Telefono)) = toLower(trim(n3.Telefono)))
+    )
+    RETURN collect(DISTINCT n3) AS level3
+}
+
+// --- 2) Todos los nodos detectados ---
+WITH apoc.coll.toSet(level0 + level1 + level2 + level3) AS all_nodes
+
+// --- 3) Relaciones COMPARTEN_ ---
+CALL {
+    WITH all_nodes
+    UNWIND all_nodes AS a
+    UNWIND all_nodes AS b
+    WITH DISTINCT a,b
+    WHERE a <> b AND (
+        (a.Correo IS NOT NULL AND b.Correo IS NOT NULL AND toLower(trim(a.Correo)) <> 'no provisto' AND toLower(trim(a.Correo)) = toLower(trim(b.Correo)))
+     OR (a.`Correo representante legal` IS NOT NULL AND b.`Correo representante legal` IS NOT NULL AND toLower(trim(a.`Correo representante legal`)) <> 'no provisto' AND toLower(trim(a.`Correo representante legal`)) = toLower(trim(b.`Correo representante legal`)))
+     OR (a.Direccion IS NOT NULL AND b.Direccion IS NOT NULL AND toLower(trim(a.Direccion)) <> 'no provisto' AND toLower(trim(a.Direccion)) = toLower(trim(b.Direccion)))
+     OR (a.`Nombre representante legal` IS NOT NULL AND b.`Nombre representante legal` IS NOT NULL AND toLower(trim(a.`Nombre representante legal`)) <> 'no provisto' AND toLower(trim(a.`Nombre representante legal`)) = toLower(trim(b.`Nombre representante legal`)))
+     OR (a.Telefono IS NOT NULL AND b.Telefono IS NOT NULL AND toLower(trim(a.Telefono)) <> 'no provisto' AND toLower(trim(a.Telefono)) = toLower(trim(b.Telefono)))
+    )
+    RETURN collect({origen:a,destino:b,tipo:'COMPARTEN'}) AS comparten_rels
+}
+
+
+// --- 5) Combinar y crear relaciones virtuales ---
+UNWIND comparten_rels  AS rel
+WITH rel
+WHERE rel.destino IS NOT NULL
+RETURN rel.origen AS origen, rel.destino AS destino,
+       apoc.create.vRelationship(rel.origen, rel.tipo, {}, rel.destino) AS conexion
+
+
