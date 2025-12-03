@@ -13,6 +13,6 @@ El visualizador permite:
 - Analizar avance contractual (esperado vs. real).  
 - Consultar contratación por categorías UNSPSC.  
 - Identificar posibles vínculos entre proveedores.
-
+    
 ## Cómo Usarlo
 Acceda al tablero, aplique filtros globales (entidad, proveedor, territorio, año) y navegue gráficos, tablas y grafos según la necesidad analítica. Las visualizaciones se actualizan dinámicamente según los filtros activos.
