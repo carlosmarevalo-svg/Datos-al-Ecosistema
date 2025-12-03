@@ -10,8 +10,8 @@ from neo4j import GraphDatabase
 # 1. VARIABLES DE ENTORNO (NO SE EXPONEN EN EL CÓDIGO)
 # ------------------------------------------------------------
 
-SOCRATA_DOMAIN = os.environ.get("SOCRATA_DOMAIN")                      # e.g. "www.datos.gov.co"
-SOCRATA_DATASET_ID = os.environ.get("SOCRATA_DATASET_ID")            # dataset identifier
+SOCRATA_DOMAIN = os.environ.get("SOCRATA_DOMAIN")                    
+SOCRATA_DATASET_ID = os.environ.get("SOCRATA_DATASET_ID")            
 SOCRATA_APP_TOKEN = os.environ.get("SOCRATA_APP_TOKEN")
 SOCRATA_USER = os.environ.get("SOCRATA_USER")
 SOCRATA_PASSWORD = os.environ.get("SOCRATA_PASSWORD")
