@@ -1,0 +1,197 @@
+
+###################################### CREAR RELACIÓN DE ADICIONES ##########################
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (a:ADICIONES)
+    RETURN a
+  ",
+  "
+    MATCH (c:CONTRATOS {id_contrato: a.id_contrato})
+    MERGE (a)-[:ADICION]->(c)
+  ",
+  {
+    batchSize: 5000,
+    parallel: true
+  }
+);
+
+
+###################################3 CREAR ANO FIRMA #################################
+
+CALL apoc.periodic.iterate(
+  "MATCH (c:CONTRATOS) WHERE c.Ano_Firma IS NULL AND c.Fecha_Firma IS NOT NULL RETURN c",
+  "SET c.Ano_Firma = c.Fecha_Firma.year",
+  {batchSize:20000, parallel:true}
+);
+
+
+###################################### CREAR MES FIRMA ##############################
+
+CALL apoc.periodic.iterate(
+  "MATCH (c:CONTRATOS) WHERE c.Fecha_Firma IS NOT NULL RETURN c",
+  "SET c.Mes_Firma = c.Fecha_Firma.month",
+  {batchSize:20000, parallel:true}
+);
+
+###################################### CREAR LLAVE URL ##############################
+
+CALL apoc.periodic.iterate(
+  "
+  MATCH (c:CONTRATOS)
+  WHERE c.Url_Proceso IS NOT NULL AND c.Url_Proceso CONTAINS '='
+  RETURN c
+  ",
+  "
+  SET c.Id_Url = split(split(c.Url_Proceso, '=')[1], '&')[0]
+  ",
+  {batchSize: 5000, parallel: true}
+);
+
+##################################### CREAR RELACIÓN CON PRODUCTOS #########################
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    MATCH (d:CODIGOS_UNSPC_VF)
+    WHERE replace(c.Cod_Categoria_Principal, 'V1.', '') = d.Código_Producto
+    RETURN c, d
+  ",
+  "
+    MERGE (c)-[:PRODUCTO]->(d)
+  ",
+  {batchSize: 5000, parallel: true}
+);
+
+
+###################################### CREAR ENTIDADES_CONTRATOS
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    WHERE c.Entidad IS NOT NULL AND c.Entidad <> ''
+    RETURN DISTINCT c.Entidad AS nombre_entidad
+  ",
+  "
+    MERGE (e:ENTIDADES_CONTRATOS {nombre: nombre_entidad})
+  ",
+  {
+    batchSize: 5000,
+    parallel: true
+  }
+);
+
+##################################### CREAR RELACION DE_ENTIDAD
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    RETURN c
+  ",
+  "
+    MATCH (e:ENTIDADES_CONTRATOS {nombre: c.Entidad})
+    MERGE (c)-[:DE_ENTIDAD]->(e)
+  ",
+  {batchSize: 1000, parallel: true}
+);
+
+################################# CREAR PROVEEDORES_CONTRATOS
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    WHERE c.Proveedor IS NOT NULL AND c.Proveedor <> ''
+    WITH DISTINCT c.Proveedor AS nombre_proveedor
+    RETURN nombre_proveedor
+  ",
+  "
+    MERGE (:PROVEEDORES_CONTRATOS {nombre: nombre_proveedor})
+  ",
+  {
+    batchSize: 20000,
+    parallel: true
+  }
+)
+
+##################################### CREAR RELACION DE_PROVEEDOR
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    WHERE c.Proveedor IS NOT NULL
+    RETURN c
+  ",
+  "
+    MATCH (e:PROVEEDORES_CONTRATOS {nombre: c.Proveedor})
+    MERGE (c)-[:DE_PROVEEDOR]->(e)
+  ",
+  {batchSize: 1000, parallel: true}
+);
+ 
+
+
+##################################### CREAR DEPARTAMENTOS_CONTRATOS
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    WHERE c.Departamento IS NOT NULL AND c.Departamento <> ''
+    WITH DISTINCT c.Departamento AS nombre_departamento
+    RETURN nombre_departamento
+  ",
+  "
+    MERGE (:DEPARTAMENTOS_CONTRATOS {nombre: nombre_departamento})
+  ",
+  {
+    batchSize: 20000,
+    parallel: true
+  }
+)
+
+##################################### CREAR RELACION DE_DEPARTAMENTO
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    WHERE c.Departamento IS NOT NULL
+    RETURN c
+  ",
+  "
+    MATCH (e:DEPARTAMENTOS_CONTRATOS {nombre: c.Departamento})
+    MERGE (c)-[:DE_DEPARTAMENTO]->(e)
+  ",
+  {batchSize: 1000, parallel: true}
+);
+ 
+
+##################################### CREAR CIUDADES_CONTRATOS
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    WHERE c.Ciudad IS NOT NULL AND c.Ciudad <> ''
+    WITH DISTINCT c.Ciudad AS nombre_ciudad
+    RETURN nombre_ciudad
+  ",
+  "
+    MERGE (:CIUDADES_CONTRATOS {nombre: nombre_ciudad})
+  ",
+  {
+    batchSize: 20000,
+    parallel: true
+  }
+)
+
+##################################### CREAR RELACION DE_DEPARTAMENTO
+
+CALL apoc.periodic.iterate(
+  "
+    MATCH (c:CONTRATOS)
+    WHERE c.Ciudad IS NOT NULL
+    RETURN c
+  ",
+  "
+    MATCH (e:CIUDADES_CONTRATOS {nombre: c.Ciudad})
+    MERGE (c)-[:DE_CIUDAD]->(e)
+  ",
+  {batchSize: 1000, parallel: true}
+);
